@@ -6,6 +6,7 @@ import SwiftUI
   var name: String { get }
   var icon: String { get }
   var shortcuts: [Shortcut] { get }
+  func launch()
   func start()
   func stop()
   func reset()
@@ -13,6 +14,7 @@ import SwiftUI
   func makeContentView() -> AnyView
   func makeSettingsView() -> AnyView
 }
+extension MaculityTool { func launch() { PanelManager.shared.show(self) } }
 final class Panel: NSPanel { override var canBecomeKey: Bool { true } }
 // Keep the shadow inside a transparent margin so AppKit never shadows a rectangular window.
 final class PanelSurface: NSView {
@@ -141,7 +143,7 @@ final class PanelSurface: NSView {
   }
   func launch(_ id: String) {
     if let t = tools.first(where: { $0.id == id }), !disabled.contains(id) {
-      PanelManager.shared.show(t)
+      t.launch()
     }
   }
 }
@@ -217,9 +219,14 @@ struct SettingsView: View {
     root.submenu = edit
     NSApp.mainMenu = bar
     registry.register(Clipboard(history))
+    registry.register(ScreenshotTool())
     Keys.shared.trigger = registry.launch
-    status.button?.image = NSImage(
-      systemSymbolName: "square.grid.2x2", accessibilityDescription: "Maculity")
+    let icon = Bundle.main.url(forResource: "MenuToolbox", withExtension: "svg")
+      .flatMap { NSImage(contentsOf: $0) }
+      ?? NSImage(systemSymbolName: "wrench.and.screwdriver", accessibilityDescription: "Maculity")
+    icon?.isTemplate = true
+    icon?.accessibilityDescription = "Maculity"
+    status.button?.image = icon
     let menu = NSMenu()
     menu.delegate = self
     status.menu = menu

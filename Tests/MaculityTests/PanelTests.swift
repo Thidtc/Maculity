@@ -48,3 +48,12 @@ import Testing
   let reversed = tags.reversed().map { TagPalette.hue(restored.slot(for: $0)) }
   #expect(hues == Array(reversed.reversed()))
 }
+
+@Test @MainActor func screenshotIcons() {
+  _ = NSApplication.shared
+  for (title, symbol) in ShotButtons.symbols {
+    #expect(
+      NSImage(systemSymbolName: symbol, accessibilityDescription: title) != nil,
+      "Missing symbol: \(symbol)")
+  }
+}
