@@ -1,5 +1,7 @@
 # Maculity
 
+A macOS toolkit.
+
 macOS 26+ 菜单栏工具集。使用 Swift 6.4 Command Line Tools 构建，无第三方依赖。
 
 ```sh
